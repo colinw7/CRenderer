@@ -10,10 +10,8 @@
 #include <GL/glu.h>
 #include <GL/glut.h>
 
-static void tessCombine
-             (double c[3], void *d[4], float w[4], void **out);
-static void tessError
-             (int error);
+static void tessCombine(double c[3], void *d[4], float w[4], void **out);
+static void tessError  (int error);
 
 class PathVistor : public CPath2DVisitor {
  private:
@@ -24,15 +22,15 @@ class PathVistor : public CPath2DVisitor {
 
  ~PathVistor() { }
 
-  void moveTo(const CPoint2D &point);
+  void moveTo(const CPoint2D &point) override;
 
-  void lineTo(const CPoint2D &point);
+  void lineTo(const CPoint2D &point) override;
 
-  void bezier2To(const CPoint2D &point1, const CPoint2D &point2);
+  void bezier2To(const CPoint2D &point1, const CPoint2D &point2) override;
 
-  void bezier3To(const CPoint2D &point1, const CPoint2D &point2, const CPoint2D &point3);
+  void bezier3To(const CPoint2D &point1, const CPoint2D &point2, const CPoint2D &point3) override;
 
-  void close();
+  void close() override;
 };
 
 CGLRenderer3D::
@@ -58,7 +56,7 @@ void
 CGLRenderer3D::
 clear(const CRGBA &bg)
 {
-  glClearColor(bg.getRed(), bg.getGreen(), bg.getBlue(), bg.getAlpha());
+  glClearColor(bg.getRedF(), bg.getGreenF(), bg.getBlueF(), bg.getAlphaF());
 
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
@@ -110,7 +108,7 @@ drawPoint(double x, double y, double z)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_POINTS);
 
@@ -151,7 +149,7 @@ drawPoint(const CPoint3D &point, CGLTexture *texture)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_POINTS);
 
@@ -182,7 +180,7 @@ drawLine(double x1, double y1, double z1, double x2, double y2, double z2)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_LINE_STRIP);
 
@@ -208,7 +206,7 @@ fillXYRectangle(double x1, double y1, double x2, double y2, double z, CGLTexture
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_QUADS);
 
@@ -249,7 +247,7 @@ fillXZRectangle(double x1, double z1, double x2, double z2, double y, CGLTexture
 
     renderer_->getForeground(fg);
 
-    glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+    glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
   }
 
   glBegin(GL_QUADS);
@@ -289,7 +287,7 @@ fillYZRectangle(double y1, double z1, double y2, double z2, double x, CGLTexture
 
     renderer_->getForeground(fg);
 
-    glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+    glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
   }
 
   glBegin(GL_QUADS);
@@ -329,7 +327,7 @@ fillZYRectangle(double z1, double y1, double z2, double y2, double x, CGLTexture
 
     renderer_->getForeground(fg);
 
-    glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+    glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
   }
 
   glBegin(GL_QUADS);
@@ -361,7 +359,7 @@ fillTriangle(const CPoint3D &p1, const CPoint3D &p2, const CPoint3D &p3)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_TRIANGLES);
 
@@ -378,23 +376,21 @@ fillTriangleFan(const PointList &points)
 {
   glBegin(GL_TRIANGLE_FAN);
 
-  PointList::const_iterator p1, p2;
-
-  for (p1 = points.begin(), p2 = points.end(); p1 != p2; ++p1) {
+  for (auto p1 = points.begin(), p2 = points.end(); p1 != p2; ++p1) {
     const CGLPoint3D &point = *p1;
 
     const CPoint3D &vertex = point.vertex;
 
     glVertex3d(vertex.x, vertex.y, vertex.z);
 
-    if (point.color.isValid()) {
-      const CRGBA &color = point.color.getValue();
+    if (point.color) {
+      const CRGBA &color = point.color.value();
 
-      glColor4f(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
+      glColor4f(color.getRedF(), color.getGreenF(), color.getBlueF(), color.getAlphaF());
     }
 
-    if (point.texture.isValid()) {
-      const CPoint2D &texture = point.texture.getValue();
+    if (point.texture) {
+      const CPoint2D &texture = point.texture.value();
 
       glTexCoord2d(texture.x, texture.y);
     }
@@ -437,12 +433,12 @@ fillPolygon(const std::vector<CPoint3D> &points)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_POLYGON);
 
-  std::vector<CPoint3D>::const_iterator p1 = points.begin();
-  std::vector<CPoint3D>::const_iterator p2 = points.end  ();
+  auto p1 = points.begin();
+  auto p2 = points.end  ();
 
   for ( ; p1 != p2; ++p1) {
     const CPoint3D &point = *p1;
@@ -473,7 +469,7 @@ drawSphere(const CPoint3D &p, double r, CGLTexture *texture)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glPushMatrix();
 
@@ -501,8 +497,8 @@ drawPlane(const CPlane3D &plane)
 
   glGetDoublev(GL_DEPTH_RANGE, z);
 
-  CPlane3D near(CPoint3D(0,0,z[0]), CVector3D(0,0,1));
-  CPlane3D far (CPoint3D(0,0,z[1]), CVector3D(0,0,1));
+  CPlane3D near(CPoint3D(0, 0, z[0]), CVector3D(0, 0, 1));
+  CPlane3D far (CPoint3D(0, 0, z[1]), CVector3D(0, 0, 1));
 
   CLine3D nline, fline;
 
@@ -540,11 +536,13 @@ drawPathText(double *x, double *y, const char *text)
 
   tess_ = gluNewTess();
 
-  gluTessCallback(tess_, GLU_TESS_BEGIN  , (void (*)()) glBegin    );
-  gluTessCallback(tess_, GLU_TESS_END    , (void (*)()) glEnd      );
-  gluTessCallback(tess_, GLU_TESS_VERTEX , (void (*)()) glVertex3dv);
-  gluTessCallback(tess_, GLU_TESS_ERROR  , (void (*)()) tessError  );
-  gluTessCallback(tess_, GLU_TESS_COMBINE, (void (*)()) tessCombine);
+  using Callback = void (*)();
+
+  gluTessCallback(tess_, GLU_TESS_BEGIN  , reinterpret_cast<Callback>(glBegin    ));
+  gluTessCallback(tess_, GLU_TESS_END    , reinterpret_cast<Callback>(glEnd      ));
+  gluTessCallback(tess_, GLU_TESS_VERTEX , reinterpret_cast<Callback>(glVertex3dv));
+  gluTessCallback(tess_, GLU_TESS_ERROR  , reinterpret_cast<Callback>(tessError  ));
+  gluTessCallback(tess_, GLU_TESS_COMBINE, reinterpret_cast<Callback>(tessCombine));
 
   gluTessProperty(tess_, GLU_TESS_WINDING_RULE, GLU_TESS_WINDING_ODD);
 
@@ -636,7 +634,7 @@ fillOverlayTriangle(const CPoint2D &p1, const CPoint2D &p2, const CPoint2D &p3)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   double z = renderer_->getZ();
 
@@ -669,48 +667,48 @@ fillOverlayTriangle(const CGLPoint2D &p1, const CGLPoint2D &p2, const CGLPoint2D
 
   glBegin(GL_TRIANGLES);
 
-  if (p1.color.isValid()) {
-    const CRGBA &fg1 = p1.color.getValue();
+  if (p1.color) {
+    const CRGBA &fg1 = p1.color.value();
 
-    glColor4f(fg1.getRed(), fg1.getGreen(), fg1.getBlue(), fg1.getAlpha());
+    glColor4f(fg1.getRedF(), fg1.getGreenF(), fg1.getBlueF(), fg1.getAlphaF());
   }
   else
-    glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+    glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
-  if (p1.texture.isValid()) {
-    const CPoint2D &texture = p1.texture.getValue();
+  if (p1.texture) {
+    const CPoint2D &texture = p1.texture.value();
 
     glTexCoord2d(texture.x, texture.y);
   }
 
   glVertex3d(px1, py1, z);
 
-  if (p2.color.isValid()) {
-    const CRGBA &fg1 = p2.color.getValue();
+  if (p2.color) {
+    const CRGBA &fg1 = p2.color.value();
 
-    glColor4f(fg1.getRed(), fg1.getGreen(), fg1.getBlue(), fg1.getAlpha());
+    glColor4f(fg1.getRedF(), fg1.getGreenF(), fg1.getBlueF(), fg1.getAlphaF());
   }
   else
-    glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+    glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glVertex3d(px2, py2, z);
 
-  if (p2.texture.isValid()) {
-    const CPoint2D &texture = p2.texture.getValue();
+  if (p2.texture) {
+    const CPoint2D &texture = p2.texture.value();
 
     glTexCoord2d(texture.x, texture.y);
   }
 
-  if (p3.color.isValid()) {
-    const CRGBA &fg1 = p3.color.getValue();
+  if (p3.color) {
+    const CRGBA &fg1 = p3.color.value();
 
-    glColor4f(fg1.getRed(), fg1.getGreen(), fg1.getBlue(), fg1.getAlpha());
+    glColor4f(fg1.getRedF(), fg1.getGreenF(), fg1.getBlueF(), fg1.getAlphaF());
   }
   else
-    glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+    glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
-  if (p3.texture.isValid()) {
-    const CPoint2D &texture = p3.texture.getValue();
+  if (p3.texture) {
+    const CPoint2D &texture = p3.texture.value();
 
     glTexCoord2d(texture.x, texture.y);
   }
@@ -756,7 +754,7 @@ drawOverlayText(double x, double y, const std::string &str)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   setOverlayZ();
 
@@ -822,7 +820,8 @@ drawImage(const CPoint3D &point, CImagePtr image)
 
   glRasterPos3d(point.x, point.y, point.z);
 
-  glDrawPixels(image->getWidth(), image->getHeight(), GL_BGRA, GL_UNSIGNED_BYTE, image->getData());
+  glDrawPixels(int(image->getWidth()), int(image->getHeight()),
+               GL_BGRA, GL_UNSIGNED_BYTE, image->getData());
 }
 
 void
@@ -864,11 +863,11 @@ drawCube(double xc, double yc, double zc, double s)
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glPushMatrix();
 
-  glTranslatef(xc, yc, zc);
+  glTranslatef(float(xc), float(yc), float(zc));
 
   glutSolidCube(s);
 
@@ -985,9 +984,9 @@ pathClose()
 
   renderer_->getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
-  uint numPathPoints = pathPoints_.size();
+  uint numPathPoints = uint(pathPoints_.size());
 
   if (tess_) {
     gluTessBeginPolygon(tess_, NULL);
@@ -995,9 +994,11 @@ pathClose()
     gluTessBeginContour(tess_);
 
     for (uint i = 0; i < numPathPoints; ++i) {
-      const CPoint3D &point = pathPoints_[i];
+      const auto &point = pathPoints_[i];
 
-      gluTessVertex(tess_, (double *) &point.x, (void *) &point.x);
+      auto *px = const_cast<double *>(&point.x);
+
+      gluTessVertex(tess_, px, reinterpret_cast<void *>(px));
     }
 
     gluTessEndContour(tess_);
@@ -1020,7 +1021,7 @@ pathClose()
 static void
 tessCombine(double c[3], void *[4], float [4], void **out)
 {
-  double *vertex = (double *) malloc(3*sizeof(double));
+  double *vertex = reinterpret_cast<double *>(malloc(3*sizeof(double)));
 
   vertex[0] = c[0];
   vertex[1] = c[1];
@@ -1032,7 +1033,7 @@ tessCombine(double c[3], void *[4], float [4], void **out)
 static void
 tessError(int error)
 {
-  std::cerr << (const char *) gluErrorString(error) << std::endl;
+  std::cerr << reinterpret_cast<const char *>(gluErrorString(uint(error))) << "\n";
 }
 
 //-------

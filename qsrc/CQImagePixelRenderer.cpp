@@ -21,14 +21,14 @@ CQImagePixelRenderer *
 CQImagePixelRenderer::
 dup() const
 {
-  return new CQImagePixelRenderer(getWidth(), getHeight());
+  return new CQImagePixelRenderer(int(getWidth()), int(getHeight()));
 }
 
 QImage
 CQImagePixelRenderer::
 getQImage() const
 {
-  CQImage *qimage = image_.cast<CQImage>();
+  auto *qimage = dynamic_cast<CQImage *>(image_.get());
 
   return qimage->getQImage();
 }
@@ -37,7 +37,7 @@ QImage *
 CQImagePixelRenderer::
 getQImageP() const
 {
-  CQImage *qimage = image_.cast<CQImage>();
+  auto *qimage = dynamic_cast<CQImage *>(image_.get());
 
   return qimage->getQImageP();
 }
@@ -46,7 +46,7 @@ CImagePtr
 CQImagePixelRenderer::
 getImage()
 {
-  CQImage *qimage = image_.cast<CQImage>();
+  auto *qimage = dynamic_cast<CQImage *>(image_.get());
 
   qimage->updateCImage();
 
@@ -65,8 +65,8 @@ CQImagePixelRenderer::
 setImage(CImagePtr image)
 {
   // TODO:
-  //CQImage *qimage1 = image_.cast<CQImage>();
-  //CQImage *qimage2 = image .cast<CQImage>();
+  //auto *qimage1 = dynamic_cast<CQImage *>(image_.get());
+  //auto *qimage2 = dynamic_cast<CQImage *>(image .get());
 
   //*qimage1 = *qimage2;
 
@@ -105,7 +105,7 @@ void
 CQImagePixelRenderer::
 beginDraw()
 {
-  CQImage *qimage = image_.cast<CQImage>();
+  auto *qimage = dynamic_cast<CQImage *>(image_.get());
 
   painter_->begin(qimage->getQImageP());
 

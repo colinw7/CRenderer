@@ -32,7 +32,7 @@ getWidth() const
 
   glGetIntegerv(GL_VIEWPORT, values);
 
-  return values[2];
+  return uint(values[2]);
 }
 
 uint
@@ -43,7 +43,7 @@ getHeight() const
 
   glGetIntegerv(GL_VIEWPORT, values);
 
-  return values[3];
+  return uint(values[3]);
 }
 
 void
@@ -54,8 +54,8 @@ updateSize(int,int)
 
   glLoadIdentity();
 
-  int w = getWidth ();
-  int h = getHeight();
+  int w = int(getWidth ());
+  int h = int(getHeight());
 
   if (! keep_aspect_)
     glOrtho(0.0, w, h, 0.0, -1.0, 1.0);
@@ -105,9 +105,9 @@ void
 CGLPixelRenderer::
 setLineWidth(double line_width)
 {
-  glLineWidth(line_width);
+  glLineWidth(float(line_width));
 
-  CPixelRenderer::setLineWidth(int(line_width));
+  CPixelRenderer::setLineWidth(uint(line_width));
 }
 
 double
@@ -158,7 +158,7 @@ setPointSize(double size)
 {
   glEnable(GL_POINT_SMOOTH);
 
-  glPointSize(size);
+  glPointSize(float(size));
 }
 
 double
@@ -192,7 +192,7 @@ void
 CGLPixelRenderer::
 clear()
 {
-  glClearColor(bg_.getRed(), bg_.getGreen(), bg_.getBlue(), bg_.getAlpha());
+  glClearColor(bg_.getRedF(), bg_.getGreenF(), bg_.getBlueF(), bg_.getAlphaF());
 
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
@@ -205,12 +205,12 @@ fill()
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_QUADS);
 
-  int w = getWidth ();
-  int h = getHeight();
+  int w = int(getWidth ());
+  int h = int(getHeight());
 
   glVertex3d(0    , 0    , z_);
   glVertex3d(0    , h - 1, z_);
@@ -228,7 +228,7 @@ drawClippedPoint(const CIPoint2D &point)
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_POINTS);
 
@@ -256,13 +256,13 @@ drawClippedString(const CIPoint2D &point, const std::string &str)
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   int h = getCharAscent();
 
   glRasterPos3d(point.x, point.y + h, z_);
 
-  uint len = str.size();
+  auto len = str.size();
 
   CFontPtr font;
 
@@ -282,7 +282,7 @@ drawClippedLine(const CIPoint2D &point1, const CIPoint2D &point2)
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_LINES);
 
@@ -300,7 +300,7 @@ drawClippedRectangle(const CIBBox2D &bbox)
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_LINE_LOOP);
 
@@ -323,7 +323,7 @@ fillClippedRectangle(const CIBBox2D &bbox)
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_QUADS);
 
@@ -346,7 +346,7 @@ fillClippedTriangle(const CIPoint2D &point1, const CIPoint2D &point2, const CIPo
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_TRIANGLES);
 
@@ -365,11 +365,11 @@ drawClippedPolygon(const IPointList &points)
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_LINES);
 
-  uint num_points = points.size();
+  auto num_points = points.size();
 
   for (uint i = 0; i < num_points; ++i)
     glVertex3d(points[i].x, points[i].y, z_);
@@ -385,11 +385,11 @@ fillClippedPolygon(const IPointList &points)
 
   getForeground(fg);
 
-  glColor4f(fg.getRed(), fg.getGreen(), fg.getBlue(), fg.getAlpha());
+  glColor4f(fg.getRedF(), fg.getGreenF(), fg.getBlueF(), fg.getAlphaF());
 
   glBegin(GL_POLYGON);
 
-  uint num_points = points.size();
+  auto num_points = points.size();
 
   for (uint i = 0; i < num_points; ++i)
     glVertex3d(points[i].x, points[i].y, z_);
@@ -420,12 +420,13 @@ drawClippedImage(const CIPoint2D &point, CImagePtr image)
 
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-  glPixelZoom(img_scale_, -img_scale_);
+  glPixelZoom(float(img_scale_), float(-img_scale_));
 
   //glRasterPos3d(x, y + int(img_scale_*image->getHeight()), z_);
   glRasterPos3d(point.x, point.y, z_);
 
-  glDrawPixels(image->getWidth(), image->getHeight(), GL_BGRA, GL_UNSIGNED_BYTE, image->getData());
+  glDrawPixels(int(image->getWidth()), int(image->getHeight()),
+               GL_BGRA, GL_UNSIGNED_BYTE, image->getData());
 }
 
 void
@@ -437,12 +438,13 @@ drawClippedScaledImage(const CIPoint2D &point, CImagePtr image, double sx, doubl
 
   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-  glPixelZoom(sx, -sy);
+  glPixelZoom(float(sx), float(-sy));
 
   //glRasterPos3d(x, y + int(scale*image->getHeight()), z_);
   glRasterPos3d(point.x, point.y, z_);
 
-  glDrawPixels(image->getWidth(), image->getHeight(), GL_BGRA, GL_UNSIGNED_BYTE, image->getData());
+  glDrawPixels(int(image->getWidth()), int(image->getHeight()),
+               GL_BGRA, GL_UNSIGNED_BYTE, image->getData());
 }
 
 void
@@ -508,7 +510,7 @@ int
 CGLPixelRenderer::
 getStringWidth(const std::string &str)
 {
-  return getCharWidth()*str.size();
+  return getCharWidth()*int(str.size());
 }
 
 void
@@ -533,10 +535,10 @@ saveImage(const std::string &fileName)
 
   glGetIntegerv(GL_READ_BUFFER, &lastBuffer);
 
-  int w = getWidth ();
-  int h = getHeight();
+  int w = int(getWidth ());
+  int h = int(getHeight());
 
-  uchar *data = new uchar [w*h*4];
+  uchar *data = new uchar [uint(w*h*4)];
 
   glPixelStorei(GL_PACK_ALIGNMENT  , 1);
   glPixelStorei(GL_PACK_ROW_LENGTH , 0);
@@ -547,11 +549,11 @@ saveImage(const std::string &fileName)
 
   glReadPixels(0, 0, w, h, GL_BGRA, GL_UNSIGNED_BYTE, data);
 
-  glReadBuffer(lastBuffer);
+  glReadBuffer(uint(lastBuffer));
 
   CImagePtr image = CImageMgrInst->createImage(CImageNoSrc());
 
-  if (! image.isValid())
+  if (! image)
     return;
 
   image->setDataSize(w, h);
@@ -583,6 +585,6 @@ errorPrint()
   GLenum error;
 
   while ((error = glGetError()) != GL_NO_ERROR) {
-    fprintf(stderr, "Error: %s\n", (char *) gluErrorString(error));
+    fprintf(stderr, "Error: %s\n", gluErrorString(error));
   }
 }

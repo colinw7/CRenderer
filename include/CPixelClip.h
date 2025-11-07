@@ -23,8 +23,8 @@ class CPixelClipMgr : public CSingleton<CPixelClipMgr> {
   CPixelClipMgr();
 
  public:
-  uint getNumLines () const { return lines_ .size(); }
-  uint getNumLines1() const { return lines1_.size(); }
+  size_t getNumLines () const { return lines_ .size(); }
+  size_t getNumLines1() const { return lines1_.size(); }
 
   const CILine2D &getLine (uint i) const { return lines_ [i]; }
   const CILine2D &getLine1(uint i) const { return lines1_[i]; }

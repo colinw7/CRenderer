@@ -14,7 +14,7 @@
 
 CQRenderer2D::
 CQRenderer2D(QPainter *painter) :
- CRenderer2D(0), painter_(painter)
+ CRenderer2D(nullptr), painter_(painter)
 {
   if (! painter_) {
     painterP_ = std::make_unique<QPainter>();
@@ -574,9 +574,9 @@ void
 CQRenderer2D::
 fillImagePolygon(const PointList &points, CImagePtr image)
 {
-  if (! image.isValid()) return;
+  if (! image) return;
 
-  QImage &qimage = image.cast<CQImage>()->getQImage();
+  QImage &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   brush_->setTextureImage(qimage);
 
@@ -611,12 +611,12 @@ fillGradientPolygon(const PointList &points, std::shared_ptr<CGenGradient> gradi
   CLinearGradient *lg;
   CRadialGradient *rg;
 
-  if      ((lg = dynamic_cast<CLinearGradient*>(gradient.get())) != 0) {
+  if      ((lg = dynamic_cast<CLinearGradient*>(gradient.get())) != nullptr) {
     QLinearGradient qlg = CQUtil::toQGradient(lg);
 
     getQPainter()->setBrush(QBrush(qlg));
   }
-  else if ((rg = dynamic_cast<CRadialGradient*>(gradient.get())) != 0) {
+  else if ((rg = dynamic_cast<CRadialGradient*>(gradient.get())) != nullptr) {
     QRadialGradient qrg = CQUtil::toQGradient(rg);
 
     getQPainter()->setBrush(QBrush(qrg));
@@ -784,9 +784,9 @@ CQRenderer2D::
 fillImageArc(const CPoint2D &center, double xr, double yr,
              double angle1, double angle2, CImagePtr image)
 {
-  if (! image.isValid()) return;
+  if (! image) return;
 
-  QImage &qimage = image.cast<CQImage>()->getQImage();
+  QImage &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   brush_->setTextureImage(qimage);
 
@@ -820,12 +820,12 @@ fillGradientArc(const CPoint2D &center, double xr, double yr,
   CLinearGradient *lg;
   CRadialGradient *rg;
 
-  if      ((lg = dynamic_cast<CLinearGradient*>(gradient.get())) != 0) {
+  if      ((lg = dynamic_cast<CLinearGradient*>(gradient.get())) != nullptr) {
     QLinearGradient qlg = CQUtil::toQGradient(lg);
 
     getQPainter()->setBrush(QBrush(qlg));
   }
-  else if ((rg = dynamic_cast<CRadialGradient*>(gradient.get())) != 0) {
+  else if ((rg = dynamic_cast<CRadialGradient*>(gradient.get())) != nullptr) {
     QRadialGradient qrg = CQUtil::toQGradient(rg);
 
     getQPainter()->setBrush(QBrush(qrg));
@@ -943,7 +943,7 @@ setImage(CImagePtr image)
 
   getQPainter()->setViewTransformEnabled(false);
 
-  QImage &qimage = image.cast<CQImage>()->getQImage();
+  QImage &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   getQPainter()->drawImage(0, 0, qimage);
 
@@ -979,7 +979,7 @@ void
 CQRenderer2D::
 drawImage(const CPoint2D &point, CImagePtr image)
 {
-  QImage &qimage = image.cast<CQImage>()->getQImage();
+  QImage &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   QTransform transform = getQPainter()->worldTransform();
 
@@ -1004,7 +1004,7 @@ void
 CQRenderer2D::
 drawAlphaImage(const CPoint2D &point, CImagePtr image)
 {
-  QImage &qimage = image.cast<CQImage>()->getQImage();
+  QImage &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   QTransform transform = getQPainter()->worldTransform();
 
@@ -1027,7 +1027,7 @@ void
 CQRenderer2D::
 drawImageInBox(const CBBox2D &bbox, CImagePtr image)
 {
-  QImage &qimage = image.cast<CQImage>()->getQImage();
+  QImage &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   bool flip_y = displayRange_.getFlipY();
 
@@ -1056,7 +1056,7 @@ void
 CQRenderer2D::
 drawAlphaImageInBox(const CBBox2D &bbox, CImagePtr image)
 {
-  QImage &qimage = image.cast<CQImage>()->getQImage();
+  QImage &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   bool flip_y = displayRange_.getFlipY();
 

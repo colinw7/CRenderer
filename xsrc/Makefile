@@ -18,7 +18,7 @@ CXLibPixelRenderer.cpp \
 OBJS = $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(SRC))
 
 CPPFLAGS = \
--std=c++14 \
+-std=c++17 \
 -I../xinclude \
 -I../include \
 -I../../CXLib/include \

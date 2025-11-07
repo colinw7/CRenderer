@@ -60,7 +60,7 @@ CRendererRegion2D(CRenderer2D *renderer) :
  renderer_(renderer), active_(false), position_(POSITION_OUTSIDE),
  mode_(MODE_ROTATE)
 {
-  if (! region_size_tl1.isValid()) {
+  if (! region_size_tl1) {
     region_size_tl1 = XPM_TO_IMAGE(tlsize1_data);
     region_size_tl2 = XPM_TO_IMAGE(tlsize2_data);
     region_size_tr1 = XPM_TO_IMAGE(trsize1_data);

@@ -27,7 +27,7 @@ updateSize(int width, int height)
 {
   renderer_->updateSize(width, height);
 
-  setPixelRange(0, 0, renderer_->getWidth() - 1, renderer_->getHeight() - 1);
+  setPixelRange(0, 0, int(renderer_->getWidth() - 1), int(renderer_->getHeight() - 1));
 }
 
 void

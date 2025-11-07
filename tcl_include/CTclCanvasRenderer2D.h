@@ -16,11 +16,11 @@ class CTclCanvasRenderer2D : public CRenderer2D {
   CTclCanvasRenderer2D(CTclCanvas *canvas);
  ~CTclCanvasRenderer2D();
 
-  CTclCanvasRenderer2D *dup() const;
+  CTclCanvasRenderer2D *dup() const override;
 
-  CTclCanvasPixelRenderer *getPixelRenderer() const;
+  CTclCanvasPixelRenderer *getPixelRenderer() const override;
 
-  void updateSize(int, int);
+  void updateSize(int, int) override;
 };
 
 #endif

@@ -9,35 +9,35 @@ class CFreeTypePath2D : public CFreeTypePathRenderer {
    path_(path) {
   }
 
-  void init() {
+  void init() override {
     path_->init();
   }
 
-  void moveTo(const CPoint2D &p) {
+  void moveTo(const CPoint2D &p) override {
     path_->moveTo(p);
   }
 
-  void lineTo(const CPoint2D &p) {
+  void lineTo(const CPoint2D &p) override {
     path_->lineTo(p);
   }
 
-  void bezier2To(const CPoint2D &p1, const CPoint2D &p2) {
+  void bezier2To(const CPoint2D &p1, const CPoint2D &p2) override {
     path_->bezier2To(p1, p2);
   }
 
-  void bezier3To(const CPoint2D &p1, const CPoint2D &p2, const CPoint2D &p3) {
+  void bezier3To(const CPoint2D &p1, const CPoint2D &p2, const CPoint2D &p3) override {
     path_->bezier3To(p1, p2, p3);
   }
 
-  void close() {
+  void close() override {
     path_->close();
   }
 
-  void stroke() {
+  void stroke() override {
     path_->stroke();
   }
 
-  void fill() {
+  void fill() override {
     path_->setFillType(FILL_TYPE_EVEN_ODD);
 
     path_->fill();

@@ -11,9 +11,6 @@
 class CImageGC;
 
 class CImageRenderer2D : public CRenderer2D {
- private:
-  CAutoPtr<CImagePixelRenderer> ipixel_renderer_;
-
  public:
   CImageRenderer2D(uint width=100, uint height=100);
   CImageRenderer2D(CImagePtr image);
@@ -55,6 +52,9 @@ class CImageRenderer2D : public CRenderer2D {
   virtual void gradientFillRectangle(const CBBox2D &bbox, CGenGradient *gradient);
 
   virtual void drawRectangle(const CBBox2D &bbox);
+
+ private:
+  CAutoPtr<CImagePixelRenderer> imagePixelRenderer_;
 };
 
 #endif

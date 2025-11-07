@@ -13,17 +13,17 @@ class CQWidgetPixelRenderer : public CQPixelRenderer {
   CQWidgetPixelRenderer(QWidget *widget);
  ~CQWidgetPixelRenderer();
 
-  CQWidgetPixelRenderer *dup() const;
+  CQWidgetPixelRenderer *dup() const override;
 
   QWidget *getQWidget() const { return widget_; }
 
-  uint getWidth () const;
-  uint getHeight() const;
+  uint getWidth () const override;
+  uint getHeight() const override;
 
-  void updateSize(int width, int height);
+  void updateSize(int width, int height) override;
 
-  void beginDraw();
-  void endDraw();
+  void beginDraw() override;
+  void endDraw() override;
 };
 
 #endif

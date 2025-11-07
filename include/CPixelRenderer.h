@@ -441,12 +441,12 @@ class CPixelRenderer {
 
  protected:
   CPixelClip clip_;
-  CIPoint2D  offset_;
-  CISize2D   vsize_;
-  CRGBA      bg_;
+  CIPoint2D  offset_ { 0, 0 };
+  CISize2D   vsize_ { 0, 0 };
+  CRGBA      bg_ { 0, 0, 0 };
   CImagePtr  bg_image_;
   CFontPtr   font_;
-  bool       contentsChanged_ { false };
+  bool       contentsChanged_ { true };
   CIPen      pen_;
   CBrush     brush_;
 };
@@ -456,7 +456,7 @@ class CPixelRenderer {
 class CPixelRendererBresenham : public CBresenham {
  public:
   CPixelRendererBresenham(CPixelRenderer *renderer) :
-   renderer_(renderer), rgba_(0,0,0) {
+   renderer_(renderer) {
   }
 
   void drawPoint(int x, int y) override {
@@ -473,7 +473,7 @@ class CPixelRendererBresenham : public CBresenham {
 
  private:
   CPixelRenderer *renderer_ { nullptr };
-  CRGBA           rgba_;
+  CRGBA           rgba_ { 0, 0, 0 };
 };
 
 #endif

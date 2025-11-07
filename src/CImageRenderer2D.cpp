@@ -1,14 +1,15 @@
 #include <CImageRenderer2D.h>
 #include <CImagePixelRenderer.h>
 #include <CImageLib.h>
+#include <CStrUtil.h>
 
 CImageRenderer2D::
 CImageRenderer2D(uint width, uint height) :
  CRenderer2D()
 {
-  ipixel_renderer_ = new CImagePixelRenderer(width, height);
+  imagePixelRenderer_ = new CImagePixelRenderer(width, height);
 
-  setPixelRenderer(ipixel_renderer_);
+  setPixelRenderer(imagePixelRenderer_);
 
   setDataRange(0, height - 1, width - 1, 0);
 }
@@ -17,9 +18,9 @@ CImageRenderer2D::
 CImageRenderer2D(CImagePtr image) :
  CRenderer2D(0)
 {
-  ipixel_renderer_ = new CImagePixelRenderer(image);
+  imagePixelRenderer_ = new CImagePixelRenderer(image);
 
-  setPixelRenderer(ipixel_renderer_);
+  setPixelRenderer(imagePixelRenderer_);
 
   setDataRange(0, image->getHeight() - 1, image->getWidth() - 1, 0);
 }
@@ -37,14 +38,14 @@ CImageRenderer2D *
 CImageRenderer2D::
 dup() const
 {
-  return new CImageRenderer2D(ipixel_renderer_->getWidth(), ipixel_renderer_->getHeight());
+  return new CImageRenderer2D(imagePixelRenderer_->getWidth(), imagePixelRenderer_->getHeight());
 }
 
 CImagePixelRenderer *
 CImageRenderer2D::
 getPixelRenderer() const
 {
-  return ipixel_renderer_;
+  return imagePixelRenderer_;
 }
 
 void

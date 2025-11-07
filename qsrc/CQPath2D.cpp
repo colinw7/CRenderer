@@ -290,7 +290,7 @@ fillImage(QPainter *painter, CImagePtr image)
 {
   QBrush brush;
 
-  QImage &qimage = image.cast<CQImage>()->getQImage();
+  QImage &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   brush.setTextureImage(qimage);
 

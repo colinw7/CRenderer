@@ -489,9 +489,9 @@ void
 CQPixelRenderer::
 fillImageClippedPolygon(const IPointList &points, CImagePtr image)
 {
-  if (! image.isValid()) return;
+  if (! image) return;
 
-  auto &qimage = image.cast<CQImage>()->getQImage();
+  auto &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   brush_->setTextureImage(qimage);
 
@@ -594,7 +594,7 @@ void
 CQPixelRenderer::
 drawClippedImage(const CIPoint2D &point, CImagePtr image)
 {
-  auto &qimage = image.cast<CQImage>()->getQImage();
+  auto &qimage = dynamic_cast<CQImage *>(image.get())->getQImage();
 
   //QImage qimage((uchar *) image->getData(), image->getWidth(),
   //              image->getHeight(), QImage::Format_ARGB32);

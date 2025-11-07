@@ -7,50 +7,50 @@
 class CXWindow;
 
 class CXLibRenderer2D : public CRenderer2D {
- protected:
-  CXWindow           *window_;
-  CXLibPixelRenderer *renderer_;
-
  public:
   CXLibRenderer2D(CXWindow *window);
 
   virtual ~CXLibRenderer2D();
 
-  CXLibRenderer2D *dup() const;
+  CXLibRenderer2D *dup() const override;
 
-  CPixelRenderer *getPixelRenderer() const { return renderer_; }
+  CPixelRenderer *getPixelRenderer() const override { return renderer_; }
 
   CXLibPixelRenderer *getXRenderer() const { return renderer_; }
 
-  void updateSize(int width, int height);
+  void updateSize(int width, int height) override;
 
-  virtual void drawLine(const CPoint2D &point1, const CPoint2D &point2);
+  void drawLine(const CPoint2D &point1, const CPoint2D &point2) override;
 
-  virtual void fillPolygon(const PointList &points);
+  void fillPolygon(const PointList &points) override;
 
-  virtual void drawPolygon(const PointList &points);
+  void drawPolygon(const PointList &points) override;
 
-  virtual void drawText(const CPoint2D &point, const std::string &str);
+  void drawText(const CPoint2D &point, const std::string &str) override;
 
-  virtual void fillText(const CPoint2D &point, const std::string &str);
+  void fillText(const CPoint2D &point, const std::string &str) override;
 
-  virtual void drawImage(const CPoint2D &point, CImagePtr image);
+  void drawImage(const CPoint2D &point, CImagePtr image) override;
 
-  virtual void drawAlphaImage(const CPoint2D &point, CImagePtr image);
+  void drawAlphaImage(const CPoint2D &point, CImagePtr image) override;
 
-  virtual void drawImageInBox(const CBBox2D &point, CImagePtr image);
+  void drawImageInBox(const CBBox2D &point, CImagePtr image) override;
 
-  virtual void drawAlphaImageInBox(const CBBox2D &point, CImagePtr image);
+  void drawAlphaImageInBox(const CBBox2D &point, CImagePtr image) override;
 
-  virtual void drawPoint(const CPoint2D &point);
+  void drawPoint(const CPoint2D &point) override;
 
-  virtual void fillRectangle(const CBBox2D &bbox);
+  void fillRectangle(const CBBox2D &bbox) override;
 
-  virtual void gradientFillRectangle(const CBBox2D &bbox, CGenGradient *gradient);
+  void gradientFillRectangle(const CBBox2D &bbox, CGenGradient *gradient) override;
 
-  virtual void drawRectangle(const CBBox2D &bbox);
+  void drawRectangle(const CBBox2D &bbox) override;
 
-  CPath2DRenderer *createPathRenderer() const;
+  CPath2DRenderer *createPathRenderer() const override;
+
+ protected:
+  CXWindow           *window_   { nullptr };
+  CXLibPixelRenderer *renderer_ { nullptr };
 };
 
 #endif

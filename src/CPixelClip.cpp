@@ -27,16 +27,16 @@ class CPixelClip1 {
   }
 
   uint getNumPolygons() const {
-    return poly_points_list_.size();
+    return uint(poly_points_list_.size());
   }
 
   uint getNumPoints() const {
     uint num = 0;
 
-    uint num_polygons = poly_points_list_.size();
+    auto num_polygons = poly_points_list_.size();
 
     for (uint i = 0; i < num_polygons; ++i)
-      num += poly_points_list_[i]->size();
+      num += uint(poly_points_list_[i]->size());
 
     return num;
   }
@@ -45,8 +45,8 @@ class CPixelClip1 {
     return poly_points_list_[i];
   }
 
-  int getPolygonSize(uint i) const {
-    return poly_points_list_[i]->size();
+  uint getPolygonSize(uint i) const {
+    return uint(poly_points_list_[i]->size());
   }
 
   void init();
@@ -79,7 +79,7 @@ void
 CPixelClipMgr::
 copyLines1()
 {
-  uint num_lines = lines_.size();
+  auto num_lines = lines_.size();
 
   lines1_.resize(num_lines);
 
@@ -123,7 +123,7 @@ void
 CPixelClip::
 init()
 {
-  uint num_clips = clips_.size();
+  auto num_clips = clips_.size();
 
   for (uint i = 0; i < num_clips; ++i)
     clips_[i].init();
@@ -135,7 +135,7 @@ void
 CPixelClip::
 assign(const CPixelClip &clip)
 {
-  uint num_clips = clip.clips_.size();
+  auto num_clips = clip.clips_.size();
 
   clips_.resize(num_clips);
 
@@ -172,7 +172,7 @@ processLine1(Clip1List &clips, int x1, int y1, int x2, int y2,
 
   mgr_->addClipLine(CIPoint2D(x1, y1), CIPoint2D(x2, y2));
 
-  uint num_clips = clips.size();
+  auto num_clips = clips.size();
 
   for (uint i = 0; i < num_clips; ++i) {
     if (mgr_->getNumLines() <= 0)
@@ -182,13 +182,13 @@ processLine1(Clip1List &clips, int x1, int y1, int x2, int y2,
 
     mgr_->resetLines();
 
-    uint num_lines1 = mgr_->getNumLines1();
+    auto num_lines1 = mgr_->getNumLines1();
 
     for (uint j = 0; j < num_lines1; ++j)
       processLine2(clips[i], mgr_->getLine1(j));
   }
 
-  uint num_lines = mgr_->getNumLines();
+  auto num_lines = mgr_->getNumLines();
 
   ret_x1.resize(num_lines);
   ret_y1.resize(num_lines);
@@ -208,7 +208,7 @@ processLine1(Clip1List &clips, int x1, int y1, int x2, int y2,
   *yy1 = &ret_y1[0];
   *xx2 = &ret_x2[0];
   *yy2 = &ret_y2[0];
-  *num = num_lines;
+  *num = uint(num_lines);
 }
 
 void
@@ -231,12 +231,12 @@ processLine2(CPixelClip1 &clip1, const CILine2D &line)
   for (uint j = 0; j < num_polygons; ++j) {
     IPointList *point_list = clip1.getPolygonPoints(j);
 
-    uint num_points = point_list->size();
+    auto num_points = point_list->size();
 
     if (num_points < 3)
       continue;
 
-    uint i1 = num_points - 1;
+    uint i1 = uint(num_points - 1);
     uint i2 = 0;
 
     for ( ; i2 < num_points; i1 = i2, ++i2) {
@@ -319,12 +319,12 @@ isInside(CPixelClip1 &clip1, int px, int py) const
   for (uint j = 0; j < num_polygons; ++j) {
     IPointList *points = clip1.getPolygonPoints(j);
 
-    uint num_points = points->size();
+    auto num_points = points->size();
 
     if (num_points < 3)
       continue;
 
-    uint i1 = num_points - 1;
+    uint i1 = uint(num_points - 1);
     uint i2 = 0;
 
     int x1 = (*points)[i1].x;
@@ -447,7 +447,7 @@ uint
 CPixelClip::
 getSize() const
 {
-  return clips_.size();
+  return uint(clips_.size());
 }
 
 void
@@ -515,8 +515,8 @@ CPixelClip1(const CPixelClip1 &clip)
 {
   type_ = clip.type_;
 
-  uint num_polygons1 =      poly_points_list_.size();
-  uint num_polygons2 = clip.poly_points_list_.size();
+  auto num_polygons1 =      poly_points_list_.size();
+  auto num_polygons2 = clip.poly_points_list_.size();
 
   poly_points_list_.resize(num_polygons2);
 
@@ -524,7 +524,7 @@ CPixelClip1(const CPixelClip1 &clip)
     if (i >= num_polygons1)
       poly_points_list_[i] = new IPointList;
 
-    uint num_points2 = clip.poly_points_list_[i]->size();
+    auto num_points2 = clip.poly_points_list_[i]->size();
 
     poly_points_list_[i]->resize(num_points2);
 
@@ -543,8 +543,8 @@ CPixelClip1(CFillType type, const IPointListList &poly_points_list)
 {
   type_ = type;
 
-  uint num_polygons1 = poly_points_list_.size();
-  uint num_polygons2 = poly_points_list .size();
+  auto num_polygons1 = poly_points_list_.size();
+  auto num_polygons2 = poly_points_list .size();
 
   poly_points_list_.resize(num_polygons2);
 
@@ -552,7 +552,7 @@ CPixelClip1(CFillType type, const IPointListList &poly_points_list)
     if (i >= num_polygons1)
       poly_points_list_[i] = new IPointList;
 
-    uint num_points2 = poly_points_list[i]->size();
+    auto num_points2 = poly_points_list[i]->size();
 
     poly_points_list_[i]->resize(num_points2);
 
@@ -575,7 +575,7 @@ void
 CPixelClip1::
 init()
 {
-  uint num_polygons = poly_points_list_.size();
+  auto num_polygons = poly_points_list_.size();
 
   for (uint i = 0; i < num_polygons; ++i)
     poly_points_list_[i]->clear();
@@ -589,8 +589,8 @@ operator=(const CPixelClip1 &clip1)
 {
   type_ = clip1.type_;
 
-  uint num_polygons1 =       poly_points_list_.size();
-  uint num_polygons2 = clip1.poly_points_list_.size();
+  auto num_polygons1 =       poly_points_list_.size();
+  auto num_polygons2 = clip1.poly_points_list_.size();
 
   poly_points_list_.resize(num_polygons2);
 
@@ -598,7 +598,7 @@ operator=(const CPixelClip1 &clip1)
     if (i >= num_polygons1)
       poly_points_list_[i] = new IPointList;
 
-    uint num_points2 = clip1.poly_points_list_[i]->size();
+    auto num_points2 = clip1.poly_points_list_[i]->size();
 
     poly_points_list_[i]->resize(num_points2);
 

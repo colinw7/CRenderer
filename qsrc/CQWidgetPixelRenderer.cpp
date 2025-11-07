@@ -24,14 +24,14 @@ uint
 CQWidgetPixelRenderer::
 getWidth() const
 {
-  return widget_->width();
+  return uint(widget_->width());
 }
 
 uint
 CQWidgetPixelRenderer::
 getHeight() const
 {
-  return widget_->height();
+  return uint(widget_->height());
 }
 
 void

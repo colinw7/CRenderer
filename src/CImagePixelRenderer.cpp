@@ -1,5 +1,6 @@
 #include <CImagePixelRenderer.h>
 #include <CImageLib.h>
+#include <CStrUtil.h>
 
 CImagePixelRenderer::
 CImagePixelRenderer(int width, int height) :

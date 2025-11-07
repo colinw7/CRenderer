@@ -1,15 +1,33 @@
 #include <CPixelRenderer.h>
 #include <CFreeTypePixelRenderer.h>
-#include <COptVal.h>
 #include <CPolygon2D.h>
 #include <CImageLib.h>
 #include <CImagePixelRenderer.h>
 #include <CFreeType.h>
 #include <CMathRound.h>
+#include <optional>
 
 #ifndef ROUND
 # define ROUND(x) (int((x) + 0.5))
 #endif
+
+namespace {
+
+template<typename T>
+void updateMin(std::optional<T> &opt, const T &value) {
+  if (opt) opt = std::min(opt.value(), value);
+  else     opt = value;
+};
+
+template<typename T>
+void updateMax(std::optional<T> &opt, const T &value) {
+  if (opt) opt = std::max(opt.value(), value);
+  else     opt = value;
+};
+
+}
+
+//------
 
 class GenGradientPixelFill : public CPixelRendererFiller {
  private:
@@ -33,10 +51,9 @@ class GenGradientPixelFill : public CPixelRendererFiller {
 //--------------
 
 CPixelRenderer::
-CPixelRenderer() :
- vsize_(0,0), bg_(0,0,0), contentsChanged_(true)
+CPixelRenderer()
 {
-  pen_.setColor(CRGBA(1,1,1));
+  pen_.setColor(CRGBA(1, 1, 1));
   pen_.setWidth(0);
 }
 
@@ -949,7 +966,7 @@ void
 CPixelRenderer::
 fillImageClippedPolygon(const IPointList &points, CImagePtr image)
 {
-  if (! image.isValid())
+  if (! image)
     return;
 
   auto num_points = points.size();
@@ -1824,6 +1841,7 @@ fillImageClippedArc2(const CIPoint2D &center, int xr, int yr,
     fillImageClippedArc2(center, xr, yr, xm1, ym1, x2, y2, a, a2, image);
   }
 }
+
 void
 CPixelRenderer::
 drawImage(const CIPoint2D &point, CImagePtr image)
@@ -2115,7 +2133,7 @@ getAlphaImage()
   auto image       = getImage();
   auto alpha_image = image->dup();
 
-  alpha_image->setRGBAData(CRGBA(0,0,0,0));
+  alpha_image->setRGBAData(CRGBA(0, 0, 0, 0));
 
   alpha_image->setAlphaByImage(image);
 
@@ -2238,10 +2256,10 @@ fillPathPolygons(IPointListList &poly_points_list, CImagePtr image, CFillType ty
 
   static IDataList idata_list;
 
-  COptValT<int> xmin;
-  COptValT<int> ymin;
-  COptValT<int> xmax;
-  COptValT<int> ymax;
+  std::optional<int> xmin;
+  std::optional<int> ymin;
+  std::optional<int> xmax;
+  std::optional<int> ymax;
 
   uint ni1 = 0;
 
@@ -2253,10 +2271,10 @@ fillPathPolygons(IPointListList &poly_points_list, CImagePtr image, CFillType ty
     auto num_points = points->size();
 
     for (uint j = 0; j < num_points; ++j) {
-      xmin.updateMin((*points)[j].x);
-      ymin.updateMin((*points)[j].y);
-      xmax.updateMax((*points)[j].x);
-      ymax.updateMax((*points)[j].y);
+      updateMin(xmin, (*points)[j].x);
+      updateMin(ymin, (*points)[j].y);
+      updateMax(xmax, (*points)[j].x);
+      updateMax(ymax, (*points)[j].y);
 
       ++ni1;
     }
@@ -2269,16 +2287,16 @@ fillPathPolygons(IPointListList &poly_points_list, CImagePtr image, CFillType ty
 
   //---------
 
-  ymin.updateMax(0);
-  ymax.updateMin(int(getHeight() - 1));
+  updateMax(ymin, 0);
+  updateMin(ymax, int(getHeight() - 1));
 
   //---------
 
   uint ni2 = ni1;
 
-  for (int y = ymin.getValue(); y <= ymax.getValue(); ++y) {
-    COptValT<int> xmin1;
-    COptValT<int> xmax1;
+  for (int y = ymin.value(); y <= ymax.value(); ++y) {
+    std::optional<int> xmin1;
+    std::optional<int> xmax1;
 
     ni2 = 0;
 
@@ -2324,8 +2342,8 @@ fillPathPolygons(IPointListList &poly_points_list, CImagePtr image, CFillType ty
 
         o = CMathGen::sign(long(y2 - y1));
 
-        xmin1.updateMin(x);
-        xmax1.updateMax(x);
+        updateMin(xmin1, x);
+        updateMax(xmax1, x);
 
         idata_list[ni2].x  = x;
         idata_list[ni2].xm = xm;
@@ -2339,10 +2357,10 @@ fillPathPolygons(IPointListList &poly_points_list, CImagePtr image, CFillType ty
       }
     }
 
-    xmin1.updateMax(0);
-    xmax1.updateMin(int(getWidth() - 1));
+    updateMax(xmin1, 0);
+    updateMin(xmax1, int(getWidth() - 1));
 
-    if (xmin1.getValue() > xmax1.getValue())
+    if (xmin1.value() > xmax1.value())
       continue;
 
     if (ni2 == 0)
@@ -2406,10 +2424,10 @@ fillPathPolygons(IPointListList &poly_points_list, CImagePtr image, CFillType ty
           else {
             CRGBA rgba;
 
-            int yi = y - ymin.getValue();
+            int yi = y - ymin.value();
 
             for (int x = x1; x <= x2; ++x) {
-              int xi = x - xmin.getValue();
+              int xi = x - xmin.value();
 
               if (image->validPixel(xi, yi)) {
                 image->getRGBAPixel(xi, yi, rgba);
@@ -2435,10 +2453,10 @@ fillPathPolygons(IPointListList &poly_points_list, CImagePtr image, CFillType ty
           else {
             CRGBA rgba;
 
-            int yi = y - ymin.getValue();
+            int yi = y - ymin.value();
 
             for (int x = x1; x <= x2; ++x) {
-              int xi = x - xmin.getValue();
+              int xi = x - xmin.value();
 
               if (image->validPixel(xi, yi)) {
                 image->getRGBAPixel(xi, yi, rgba);
@@ -2472,10 +2490,10 @@ fillPathPolygons(RPointListList &poly_points_list, CImagePtr image, CFillType ty
 
   static RDataList rdata_list;
 
-  COptValT<double> xmin;
-  COptValT<double> ymin;
-  COptValT<double> xmax;
-  COptValT<double> ymax;
+  std::optional<double> xmin;
+  std::optional<double> ymin;
+  std::optional<double> xmax;
+  std::optional<double> ymax;
 
   uint ni = 0;
 
@@ -2487,10 +2505,10 @@ fillPathPolygons(RPointListList &poly_points_list, CImagePtr image, CFillType ty
     auto num_points = points->size();
 
     for (uint j = 0; j < num_points; ++j) {
-      xmin.updateMin((*points)[j].x);
-      ymin.updateMin((*points)[j].y);
-      xmax.updateMax((*points)[j].x);
-      ymax.updateMax((*points)[j].y);
+      updateMin(xmin, (*points)[j].x);
+      updateMin(ymin, (*points)[j].y);
+      updateMax(xmax, (*points)[j].x);
+      updateMax(ymax, (*points)[j].y);
 
       ++ni;
     }
@@ -2503,14 +2521,14 @@ fillPathPolygons(RPointListList &poly_points_list, CImagePtr image, CFillType ty
 
   //---------
 
-  ymin.updateMax(0);
-  ymax.updateMin(getHeight() - 1);
+  updateMax(ymin, 0.0);
+  updateMin(ymax, getHeight() - 1.0);
 
   //---------
 
-  for (double y = ymin.getValue(); y <= ymax.getValue(); ++y) {
-    COptValT<double> xmin1;
-    COptValT<double> xmax1;
+  for (double y = ymin.value(); y <= ymax.value(); ++y) {
+    std::optional<double> xmin1;
+    std::optional<double> xmax1;
 
     ni = 0;
 
@@ -2556,8 +2574,8 @@ fillPathPolygons(RPointListList &poly_points_list, CImagePtr image, CFillType ty
 
         o = CMathGen::sign(y2 - y1);
 
-        xmin1.updateMin(x);
-        xmax1.updateMax(x);
+        updateMin(xmin1, x);
+        updateMax(xmax1, x);
 
         rdata_list[ni].x  = x;
         rdata_list[ni].xm = xm;
@@ -2571,10 +2589,10 @@ fillPathPolygons(RPointListList &poly_points_list, CImagePtr image, CFillType ty
       }
     }
 
-    xmin1.updateMax(0);
-    xmax1.updateMin(getWidth() - 1);
+    updateMax(xmin1, 0.0);
+    updateMin(xmax1, getWidth() - 1.0);
 
-    if (xmin1.getValue() > xmax1.getValue())
+    if (xmin1.value() > xmax1.value())
       continue;
 
     if (ni == 0)
@@ -2636,10 +2654,10 @@ fillPathPolygons(RPointListList &poly_points_list, CImagePtr image, CFillType ty
           else {
             CRGBA rgba;
 
-            double yi = y - ymin.getValue();
+            double yi = y - ymin.value();
 
             for (double x = x1; x <= x2; ++x) {
-              double xi = x - xmin.getValue();
+              double xi = x - xmin.value();
 
               if (image->validPixel(int(xi), int(yi))) {
                 image->getRGBAPixel(int(xi), int(yi), rgba);
@@ -2665,10 +2683,10 @@ fillPathPolygons(RPointListList &poly_points_list, CImagePtr image, CFillType ty
           else {
             CRGBA rgba;
 
-            double yi = y - ymin.getValue();
+            double yi = y - ymin.value();
 
             for (double x = x1; x <= x2; ++x) {
-              double xi = x - xmin.getValue();
+              double xi = x - xmin.value();
 
               if (image->validPixel(int(xi), int(yi))) {
                 image->getRGBAPixel(int(xi), int(yi), rgba);
@@ -2735,7 +2753,7 @@ fillFlatTriangle(const CIPoint2D &point1, const CIPoint2D &point2, const CIPoint
   }
 }
 
-// Flat Bottom (x1,y1) -> (x2, y2)
+// Flat Bottom (x1, y1) -> (x2, y2)
 
 void
 CPixelRenderer::
@@ -2811,7 +2829,7 @@ fillTriangleTop(const CIPoint2D &point1, const CIPoint2D &point2, const CIPoint2
   }
 }
 
-// Flat Top (x2,y2) -> (x3, y3)
+// Flat Top (x2, y2) -> (x3, y3)
 
 void
 CPixelRenderer::
@@ -2941,7 +2959,7 @@ fillGouraudTriangle(const CPoint2D &point1, CRGBA rgb1, const CPoint2D &point2, 
   }
 }
 
-// Flat Top (x1,y1) -> (p2.x, y2)
+// Flat Top (x1, y1) -> (p2.x, y2)
 
 void
 CPixelRenderer::
@@ -3073,7 +3091,7 @@ fillGouraudTriangleTop(const CPoint2D &point1, CRGBA rgb1, const CPoint2D &point
   }
 }
 
-// Flat Bottom (x2,y2) -> (x3, y3)
+// Flat Bottom (x2, y2) -> (x3, y3)
 
 void
 CPixelRenderer::
@@ -3271,7 +3289,7 @@ textureTriangle(CImagePtr texture,
   }
 }
 
-// Flat Top (x1,y1) -> (x2, y2)
+// Flat Top (x1, y1) -> (x2, y2)
 
 void
 CPixelRenderer::
@@ -3454,7 +3472,7 @@ textureTriangleTop(CImagePtr texture,
   }
 }
 
-// Flat Bottom (x2,y2) -> (x3, y3)
+// Flat Bottom (x2, y2) -> (x3, y3)
 
 void
 CPixelRenderer::

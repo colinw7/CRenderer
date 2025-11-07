@@ -1201,7 +1201,7 @@ subFlatFill(CImagePtr image, CFillType type, CPath2DRenderer *renderer)
   if (! closed && fillPoints_.size() > 2)
     renderer->addPolygon(fillPoints_);
 
-  if (image.isValid()) {
+  if (image) {
     if (type == FILL_TYPE_WINDING)
       renderer->imageFillPolygons(image);
     else

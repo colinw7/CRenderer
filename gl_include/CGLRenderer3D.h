@@ -13,12 +13,16 @@ struct GLUtesselator;
 #include <CMatrix3D.h>
 #include <CLine3D.h>
 #include <CPlane3D.h>
-#include <COptVal.h>
+
+#include <optional>
 
 struct CGLPoint2D {
-  CPoint2D           vertex;
-  COptValT<CRGBA>    color;
-  COptValT<CPoint2D> texture;
+  using OptRGBA  = std::optional<CRGBA>;
+  using OptPoint = std::optional<CPoint2D>;
+
+  CPoint2D vertex;
+  OptRGBA  color;
+  OptPoint texture;
 
   CGLPoint2D(const CPoint2D &vertex1) :
    vertex(vertex1) {
@@ -39,9 +43,12 @@ struct CGLPoint2D {
 };
 
 struct CGLPoint3D {
-  CPoint3D           vertex;
-  COptValT<CRGBA>    color;
-  COptValT<CPoint2D> texture;
+  using OptRGBA  = std::optional<CRGBA>;
+  using OptPoint = std::optional<CPoint2D>;
+
+  CPoint3D vertex;
+  OptRGBA  color;
+  OptPoint texture;
 
   CGLPoint3D(const CPoint3D &vertex1) :
    vertex(vertex1) {

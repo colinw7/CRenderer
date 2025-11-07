@@ -21,8 +21,8 @@ class CXLibPixelRenderer : public CPixelRenderer {
 
   CXLibPixelRenderer *dup() const override;
 
-  uint getWidth () const override { return window_size_.getWidth (); }
-  uint getHeight() const override { return window_size_.getHeight(); }
+  uint getWidth () const override { return uint(window_size_.getWidth ()); }
+  uint getHeight() const override { return uint(window_size_.getHeight()); }
 
   void setWindow(CXWindow *window);
 

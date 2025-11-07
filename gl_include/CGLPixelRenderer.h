@@ -15,81 +15,79 @@ class CGLPixelRenderer : public CPixelRenderer {
   CGLPixelRenderer(CGLWindow *window);
  ~CGLPixelRenderer();
 
-  CGLPixelRenderer *dup() const;
+  CGLPixelRenderer *dup() const override;
 
   ACCESSOR(Z         , double, z)
   ACCESSOR(ImageScale, double, img_scale)
   ACCESSOR(KeepAspect, bool  , keep_aspect)
 
-  uint getWidth () const;
-  uint getHeight() const;
+  uint getWidth () const override;
+  uint getHeight() const override;
 
-  void updateSize(int, int);
+  void updateSize(int, int) override;
 
-  void startDoubleBuffer(bool);
-  void endDoubleBuffer  (bool);
-  void copyDoubleBuffer ();
+  void startDoubleBuffer(bool) override;
+  void endDoubleBuffer  (bool) override;
+  void copyDoubleBuffer () override;
 
   void setLineWidth(double line_width);
-
   double getLineWidth();
 
-  void getLineWidthDetails(double *min_width, double *max_width,
-                           double *dwidth);
+  void getLineWidthDetails(double *min_width, double *max_width, double *dwidth);
 
-  void setLineDash(const CILineDash &line_dash);
+  void setLineDash(const CILineDash &line_dash) override;
 
   void setPointSize(double size);
   double getPointSize();
 
   void getPointSizeDetails(double *min_size, double *max_size, double *dsize);
 
-  void clear();
-  void fill();
+  void clear() override;
+  void fill() override;
 
-  void drawClippedPoint(const CIPoint2D &point);
+  void drawClippedPoint(const CIPoint2D &point) override;
 
-  void drawClippedChar(const CIPoint2D &point, char c);
+  void drawClippedChar(const CIPoint2D &point, char c) override;
 
-  void drawClippedString(const CIPoint2D &point, const std::string &str);
+  void drawClippedString(const CIPoint2D &point, const std::string &str) override;
 
-  void drawClippedLine(const CIPoint2D &point1, const CIPoint2D &point2);
+  void drawClippedLine(const CIPoint2D &point1, const CIPoint2D &point2) override;
 
-  void drawClippedRectangle(const CIBBox2D &bbox);
+  void drawClippedRectangle(const CIBBox2D &bbox) override;
 
-  void fillClippedRectangle(const CIBBox2D &bbox);
+  void fillClippedRectangle(const CIBBox2D &bbox) override;
 
   void fillClippedTriangle(const CIPoint2D &point1,
                            const CIPoint2D &point2,
-                           const CIPoint2D &point3);
+                           const CIPoint2D &point3) override;
 
-  void drawClippedPolygon(const IPointList &points);
+  void drawClippedPolygon(const IPointList &points) override;
 
-  void fillClippedPolygon(const IPointList &points);
+  void fillClippedPolygon(const IPointList &points) override;
 
   void drawClippedArc(const CIPoint2D &point, int xr, int yr,
-                      double a1, double a2);
+                      double a1, double a2) override;
 
   void fillClippedArc(const CIPoint2D &point, int xr, int yr,
-                      double a1, double a2);
+                      double a1, double a2) override;
 
-  void drawClippedImage(const CIPoint2D &point, CImagePtr image);
+  void drawClippedImage(const CIPoint2D &point, CImagePtr image) override;
 
-  void drawClippedAlphaImage(const CIPoint2D &point, CImagePtr image);
+  void drawClippedAlphaImage(const CIPoint2D &point, CImagePtr image) override;
 
   void drawClippedScaledImage(const CIPoint2D &point, CImagePtr image,
-                              double sx, double sy);
+                              double sx, double sy) override;
 
-  int getCharWidth  ();
-  int getCharAscent ();
-  int getCharDescent();
-  int getCharHeight ();
+  int getCharWidth  () override;
+  int getCharAscent () override;
+  int getCharDescent() override;
+  int getCharHeight () override;
 
-  int getStringWidth(const std::string &str);
+  int getStringWidth(const std::string &str) override;
 
   void getClip(int *xmin, int *ymin, int *xmax, int *ymax);
 
-  void flush();
+  void flush() override;
 
   void saveImage(const std::string &fileName);
 
