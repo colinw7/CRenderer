@@ -409,7 +409,7 @@ arcTo(const CPoint2D &point1, const CPoint2D &point2, double xr, double yr)
     double t1 = CMathGen::atan2(xt1 - xc, yt1 - yc);
     double t2 = CMathGen::atan2(xt2 - xc, yt2 - yc);
 
-    if (triangle.orientation() == 1)
+    if (triangle.orientation() == CPolygonOrientation::ANTICLOCKWISE)
       arc (CPoint2D(xc, yc), xr, yr, t1, t2);
     else
       arcN(CPoint2D(xc, yc), xr, yr, t1, t2);
