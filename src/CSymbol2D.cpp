@@ -5,7 +5,7 @@
 
 class CSymbol2DList {
  public:
-  typedef std::vector<CSymbol2D> Symbols;
+  using Symbols = std::vector<CSymbol2D>;
 
  public:
   CSymbol2DList(std::initializer_list<CSymbol2D> symbols) :
@@ -40,7 +40,7 @@ class CSymbol2DList {
 
     //---
 
-    const CSymbol2D &s = getSymbol(type);
+    const auto &s = getSymbol(type);
 
     double w = renderer->lineWidth();
 
@@ -98,7 +98,7 @@ class CSymbol2DList {
 
     //---
 
-    const CSymbol2D &s = getSymbol(type);
+    const auto &s = getSymbol(type);
 
     bool connect = false;
 
@@ -134,10 +134,10 @@ class CSymbol2DList {
   }
 
   void drawWideLine(CSymbol2DRenderer *renderer, const CSymbol2D::Line &l, double w) const {
-    auto addWidthToPoint= [&](const CSymbol2D::Point &p, double a, double w,
+    auto addWidthToPoint= [&](const CSymbol2D::Point &p, double a, double w1,
                               CSymbol2D::Point &p1, CSymbol2D::Point &p2) {
-      double dx = w*sin(a)/2.0;
-      double dy = w*cos(a)/2.0;
+      double dx = w1*sin(a)/2.0;
+      double dy = w1*cos(a)/2.0;
 
       p1.x = p.x + dx;
       p1.y = p.y - dy;
@@ -151,7 +151,7 @@ class CSymbol2DList {
     if (x21 == 0.0 && y21 == 0.0)
       return;
 
-    double a = atan2(y21, x21);
+    double a = std::atan2(y21, x21);
 
     CSymbol2D::Point p[4];
 

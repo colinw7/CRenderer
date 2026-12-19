@@ -34,8 +34,10 @@ struct CSymbol2D {
   };
 
   struct Point {
-    Point(double x=0.0, double y=0.0) :
-     x(x), y(y) {
+    Point() { }
+
+    Point(double ix, double iy) :
+     x(ix), y(iy) {
     }
 
     double x { 0.0 };
@@ -43,24 +45,30 @@ struct CSymbol2D {
   };
 
   struct Line {
-    double  x1      { 0.0 }, y1 { 0.0 };
-    double  x2      { 0.0 }, y2 { 0.0 };
-    Connect connect { Connect::NONE };
+    Line() { }
 
     Line(double x11, double y11, double x21, double y21, Connect connect1=Connect::NONE) :
      x1(x11), y1(y11), x2(x21), y2(y21), connect(connect1) {
     }
+
+    Point start() const { return Point(x1, y1); }
+    Point end  () const { return Point(x2, y2); }
+
+    double  x1      { 0.0 }, y1 { 0.0 };
+    double  x2      { 0.0 }, y2 { 0.0 };
+    Connect connect { Connect::NONE };
   };
 
-  typedef std::vector<Line> Lines;
+  using Lines = std::vector<Line>;
+
+  CSymbol2D(Type itype, std::initializer_list<Line> ilines,
+            std::initializer_list<Line> ifillLines) :
+   type(itype), lines(ilines), fillLines(ifillLines) {
+  }
 
   Type  type { Type::NONE };
   Lines lines;
   Lines fillLines;
-
-  CSymbol2D(Type type, std::initializer_list<Line> lines, std::initializer_list<Line> fillLines) :
-   type(type), lines(lines), fillLines(fillLines) {
-  }
 };
 
 //---
@@ -84,6 +92,8 @@ namespace CSymbol2DMgr {
 class CSymbol2DRenderer {
  public:
   CSymbol2DRenderer() { }
+
+  virtual ~CSymbol2DRenderer() { }
 
   virtual void moveTo(double x, double y) = 0;
   virtual void lineTo(double x, double y) = 0;
